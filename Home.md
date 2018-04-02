@@ -38,7 +38,7 @@ public function getEventsList() {
 public function onEvent(Event $event) {
   $rules = NotificationRules::getRulesByEventName($event->name);
   foreach ($rules as $rule) {
-     NotificationsQueue::add($rule, $event->sender, $event->data);
+     NotificationsQueueManager::push($rule, $event);
   }
 }
 </pre>
