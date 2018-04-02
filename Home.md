@@ -5,35 +5,45 @@
 Стандартный класс Companent будет рассширен классом EventComponent. От EventComponent в свою очередь наследуются все модели, события которых необходимо отслеживать.
 Типы событий уникальны для каждой модели. Для каждого класса названия событий будут заданы отдельно в виде констант. Например:
 
-> class Product extends EventComponent {
->     const ON_PRODUCT_CREATE = 'onProductCreate';
->     ....
-> }
+<pre>
+ class Product extends EventComponent {
+     const ON_PRODUCT_CREATE = 'onProductCreate';
+     ....
+ }
+</pre>
+
 Метод getEventsList объявлен в методе EventComponent и переопределён в каждой модели. Он возвращает список доступных событий для работы в UI администратора. Пример метода:
-`public function getEventsList() {`
-    `return [`
-      `self::ON_CREATE,`
-      `self::ON_DELETE,`
-      `...`
-    `];`
-`}`
+
+<pre>
+public function getEventsList() {
+    return [
+      self::ON_CREATE,
+      self::ON_DELETE,
+      ...
+    ];
+}
+</pre>
 
 В классе модели вызывается метод trigger в том месте, где необходимо сгенерировать событие. Например: 
-`$this->trigger(self::ON_PRODUCT_CREATE);`
+<pre>$this->trigger(self::ON_PRODUCT_CREATE);</pre>
 
-Метод init класса EventsInitializer вызывается сразу после инициализации фреймворка. В этом методе задается обработчик событий. Все события обрабатывются методом onEvent. 
-`Event::on(Product::className(), Product::ON_PRODUCT_CREATE, ['NotificationsManager', 'onEvent']);`
+Метод init класса EventsInitializer вызывается сразу после инициализации фреймворка. В этом методе задается обработчик событий. Все события обрабатывются методом onEvent класса NotificationsManager. 
+<pre>Event::on(Product::className(), Product::ON_PRODUCT_CREATE, ['NotificationsManager', 'onEvent']);</pre>
 
-Внутри этого метода происходит анализ правил оповещения, заданных через UI, вызываются соответствующие методы оповещения.
-`public function onEvent(Event $event) {`
-  `$rules = NotificationRules::getRulesByEventName($event->name);`
-  `foreach ($rules as $rule) {`
-     `$usersList = AuthHelper::findUsersListByAuthItem($rule->getAuthItem() );`
-     `$notifyMethod = self::getMethodObjectByCode($rule->getMethod());`
-     `$notifyMethod->notify($usersList, $event->sender, $rule->getTemplateId());`
-  
-  `}`
-`}`
+Внутри этого метода происходит анализ правил оповещения, заданных через UI (подробнее в пункте 2). Выбираются правила, соответствующие текущему событию. Для каждого правила:
+ - выбираются пользователи, попадающие под условия правила
+ - инстанцинируется класс метода оповещения
+ - вызывается функция notify(). В этом методе происходит обход списка пользователя  и вызов метода notifyUser(), уникального для каждого метода
+<pre>
+public function onEvent(Event $event) {
+  $rules = NotificationRules::getRulesByEventName($event->name);
+  foreach ($rules as $rule) {
+     $usersList = AuthHelper::findUsersListByAuthItem($rule->getAuthItem() );
+     $notifyMethod = self::getMethodObjectByCode($rule->getMethod());
+     $notifyMethod->notify($usersList, $event->sender, $rule->getTemplateId());
+  }
+}
+</pre>
 
 
 Класс NotificationsManager является входной точкой системы оповещений. Он также регистрирует списки методов оповещения и моделей, принимающих участие в процессе и доступных для выбора администратором. 
