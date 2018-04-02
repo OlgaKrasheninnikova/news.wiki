@@ -5,10 +5,10 @@
 Стандартный класс Companent будет рассширен классом EventComponent. От EventComponent в свою очередь наследуются все модели, события которых необходимо отслеживать.
 Типы событий уникальны для каждой модели. Для каждого класса названия событий будут заданы отдельно в виде констант. Например:
 
-``class Product extends EventComponent {``
-    ``const ON_PRODUCT_CREATE = 'onProductCreate';``
-    ``....``
-``}``
+> class Product extends EventComponent {
+>     const ON_PRODUCT_CREATE = 'onProductCreate';
+>     ....
+> }
 Метод getEventsList объявлен в методе EventComponent и переопределён в каждой модели. Он возвращает список доступных событий для работы в UI администратора. Пример метода:
 `public function getEventsList() {`
     `return [`
