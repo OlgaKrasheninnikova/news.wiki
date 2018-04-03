@@ -1,1 +1,1 @@
-[Схема](https://yadi.sk/i/xyFKEFBD3TzHVU)
+![](https://github.com/OlgaKrasheninnikova/news/blob/master/download.png)
