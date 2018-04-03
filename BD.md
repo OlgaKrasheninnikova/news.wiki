@@ -1,1 +1,0 @@
-![](https://github.com/OlgaKrasheninnikova/news/blob/master/download.png)
